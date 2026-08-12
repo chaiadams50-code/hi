@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>It's Your Designer</title>
+<style>
+:root{
+  --bg:#f6f2ed;
+  --card:#fff;
+  --ink:#171717;
+  --muted:#6f6963;
+  --line:#ddd5cd;
+  --soft:#ece5dd;
+  --green:#2f7d4a;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 20px;border-bottom:1px solid var(--line);background:rgba(246,242,237,.96);position:sticky;top:0;z-index:10}
+.brand{font-size:20px;font-weight:900;letter-spacing:-.04em}
+main{max-width:860px;margin:auto;padding:22px 18px 60px}
+.hero{background:var(--ink);color:#fff;border-radius:24px;padding:28px 24px}
+.hero h1{font-size:clamp(44px,8vw,68px);line-height:.93;letter-spacing:-.055em;margin:0}
+.hero p{color:#d8d8d8;font-size:17px;line-height:1.5;margin-top:16px;margin-bottom:0}
+section{margin-top:28px}
+h2{font-size:26px;margin:0 0 14px;letter-spacing:-.03em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+.service{cursor:pointer}
+.service.selected{outline:3px solid var(--ink)}
+.service h3{margin:8px 0 5px;font-size:18px}
+.price{font-size:24px;font-weight:900;margin-top:14px}
+.muted{color:var(--muted)}
+.photoBox{min-height:420px;background:#111;border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photoBox img{width:100%;max-height:560px;object-fit:cover;display:none}
+.placeholder{color:#ddd;text-align:center;padding:30px}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 16px;border-radius:14px;border:0;font-weight:800;font-size:16px;cursor:pointer}
+.primary{background:var(--ink);color:#fff}
+.secondary{background:var(--soft);color:var(--ink)}
+input[type=file]{display:none}
+label{display:block;font-size:13px;font-weight:800;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff;font-family:inherit}
+textarea{min-height:110px}
+.action{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.tag{background:var(--soft);border-radius:999px;padding:10px 14px;font-weight:800}
+.loading{display:none;margin-top:12px;font-weight:700}
+.notice{display:none;margin-top:14px;padding:14px;background:#edf7ef;color:var(--green);border-radius:12px}
+.error{display:none;margin-top:14px;padding:14px;background:#fff1f1;color:#8a1d1d;border-radius:12px}
+.results{display:none}
+.resultCard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:12px}
+.resultCard h3{margin:0 0 10px;font-size:20px}
+.lookGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.item{background:var(--soft);border-radius:12px;padding:12px}
+.item strong{display:block;margin-bottom:4px}
+.colorRow{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{padding:8px 11px;border-radius:999px;background:var(--soft);font-weight:700}
+.small{font-size:12px;line-height:1.45}
+@media(max-width:720px){
+  .grid,.lookGrid{grid-template-columns:1fr}
+  .photoBox{min-height:360px}
+}
+</style>
+</head>
+<body>
+<header><div class="brand">It’s Your Designer</div></header>
+<main>
+<div class="hero">
+  <h1>Looks made for you.</h1>
+  <p>Choose a styling service, take a photo, describe the look you want, and get personalized outfit recommendations instantly.</p>
+</div>
+
+<section>
+<h2>1. Choose your styling service</h2>
+<div class="grid">
+  <div class="card service selected" data-name="One Complete Look" data-price="49">
+    <div>✦</div><h3>One Complete Look</h3><div class="muted">A head-to-toe outfit for one occasion.</div><div class="price">$49</div>
+  </div>
+  <div class="card service" data-name="Closet Refresh" data-price="99">
+    <div>◫</div><h3>Closet Refresh</h3><div class="muted">New combinations built around what you already own.</div><div class="price">$99</div>
+  </div>
+  <div class="card service" data-name="Personal Style Plan" data-price="149">
+    <div>◎</div><h3>Personal Style Plan</h3><div class="muted">Multiple looks and broader style direction.</div><div class="price">$149</div>
+  </div>
+</div>
+</section>
+
+<section>
+<h2>2. Add your photo</h2>
+<div class="card">
+  <div class="photoBox">
+    <img id="preview">
+    <div class="placeholder" id="placeholder">Your photo will appear here.<br><br>Tap <b>Take Photo</b> to use the iPad camera.</div>
+  </div>
+  <div class="buttons">
+    <label class="btn primary">Take Photo<input id="cameraInput" type="file" accept="image/*" capture="user"></label>
+    <label class="btn secondary">Choose From Photos<input id="libraryInput" type="file" accept="image/*"></label>
+  </div>
+  <div class="muted small" style="margin-top:10px">For this demo, the photo is displayed as part of the styling request but is not analyzed by an external AI service.</div>
+</div>
+</section>
+
+<section>
+<h2>3. Tell your designer</h2>
+<div class="card">
+  <label>Name</label><input id="name" placeholder="Your name">
+
+  <label>Occasion</label>
+  <select id="occasion">
+    <option>Everyday</option>
+    <option>Work</option>
+    <option>Date night</option>
+    <option>Wedding or event</option>
+    <option>Vacation</option>
+    <option>School</option>
+  </select>
+
+  <label>Clothing budget</label>
+  <select id="budget">
+    <option>Under $150</option>
+    <option>$150–$300</option>
+    <option>$300–$500</option>
+    <option>$500+</option>
+  </select>
+
+  <label>Preferred style</label>
+  <select id="style">
+    <option>Modern</option>
+    <option>Classic</option>
+    <option>Casual</option>
+    <option>Minimal</option>
+    <option>Trendy</option>
+    <option>Sporty</option>
+    <option>Elegant</option>
+  </select>
+
+  <label>Favorite color family</label>
+  <select id="color">
+    <option>Neutrals</option>
+    <option>Earth tones</option>
+    <option>Blues</option>
+    <option>Warm colors</option>
+    <option>Pastels</option>
+    <option>Black & white</option>
+  </select>
+
+  <label>Anything else?</label>
+  <textarea id="notes" placeholder="Example: nothing too formal, comfortable shoes, avoid bright colors..."></textarea>
+</div>
+</section>
+
+<section>
+<h2>4. Create your look</h2>
+<div class="card">
+  <div class="action">
+    <div class="tag" id="summaryTag">One Complete Look · $49</div>
+    <button class="btn primary" id="createBtn">Create My Look</button>
+  </div>
+  <div class="loading" id="loading">Designing your look...</div>
+  <div class="error" id="error"></div>
+  <div class="notice" id="notice">Your personalized style recommendations are ready.</div>
+</div>
+</section>
+
+<section class="results" id="results">
+<h2>Your Styling Suggestions</h2>
+
+<div class="resultCard">
+  <h3 id="styleSummaryTitle">Your Style Direction</h3>
+  <div id="styleSummary"></div>
+</div>
+
+<div class="resultCard">
+  <h3>Main Look</h3>
+  <div class="lookGrid">
+    <div class="item"><strong>Top</strong><span id="top"></span></div>
+    <div class="item"><strong>Bottom</strong><span id="bottom"></span></div>
+    <div class="item"><strong>Layer</strong><span id="layer"></span></div>
+    <div class="item"><strong>Shoes</strong><span id="shoes"></span></div>
+    <div class="item"><strong>Accessories</strong><span id="accessories"></span></div>
+    <div class="item"><strong>Styling Detail</strong><span id="detail"></span></div>
+  </div>
+</div>
+
+<div class="resultCard">
+  <h3>Color Palette</h3>
+  <div class="colorRow" id="palette"></div>
+</div>
+
+<div class="resultCard">
+  <h3>Why This Works</h3>
+  <div id="why"></div>
+</div>
+
+<div class="resultCard">
+  <h3>Alternative Look</h3>
+  <div id="alternative"></div>
+</div>
+
+<div class="resultCard">
+  <h3>Shopping Guidance</h3>
+  <div id="shopping"></div>
+</div>
+</section>
+</main>
+
+<script>
+let service="One Complete Look", price=49, hasPhoto=false;
+
+function usePhoto(file){
+  if(!file)return;
+  hasPhoto=true;
+  const r=new FileReader();
+  r.onload=()=>{
+    const img=document.getElementById("preview");
+    img.src=r.result;
+    img.style.display="block";
+    document.getElementById("placeholder").style.display="none";
+  };
+  r.readAsDataURL(file);
+}
+document.getElementById("cameraInput").addEventListener("change",e=>usePhoto(e.target.files[0]));
+document.getElementById("libraryInput").addEventListener("change",e=>usePhoto(e.target.files[0]));
+
+document.querySelectorAll(".service").forEach(c=>c.onclick=()=>{
+  document.querySelectorAll(".service").forEach(x=>x.classList.remove("selected"));
+  c.classList.add("selected");
+  service=c.dataset.name;
+  price=Number(c.dataset.price);
+  document.getElementById("summaryTag").textContent=service+" · $"+price;
+});
+
+const palettes={
+  "Neutrals":["Cream","Camel","Taupe","Charcoal"],
+  "Earth tones":["Olive","Rust","Sand","Chocolate"],
+  "Blues":["Navy","Slate Blue","White","Denim"],
+  "Warm colors":["Burgundy","Terracotta","Cream","Espresso"],
+  "Pastels":["Soft Blue","Blush","Lavender","Ivory"],
+  "Black & white":["Black","White","Graphite","Stone"]
+};
+
+const lookData={
+  "Everyday":{
+    tops:["soft fitted knit","clean cotton tee","lightweight button-up"],
+    bottoms:["straight-leg jeans","tailored chinos","relaxed trousers"],
+    layers:["light overshirt","casual jacket","fine-gauge cardigan"],
+    shoes:["clean leather sneakers","minimal loafers","suede sneakers"]
+  },
+  "Work":{
+    tops:["crisp button-up","fine-gauge knit","structured blouse"],
+    bottoms:["tailored trousers","dark straight-leg pants","clean midi skirt"],
+    layers:["unstructured blazer","tailored jacket","longline cardigan"],
+    shoes:["leather loafers","sleek low-profile sneakers","polished flats"]
+  },
+  "Date night":{
+    tops:["fitted knit top","silky shirt","dark open-collar button-up"],
+    bottoms:["dark tailored trousers","clean dark denim","sleek midi skirt"],
+    layers:["structured jacket","suede jacket","cropped blazer"],
+    shoes:["sleek boots","minimal leather sneakers","elegant loafers"]
+  },
+  "Wedding or event":{
+    tops:["refined dress shirt","elevated knit","silky structured top"],
+    bottoms:["tailored formal trousers","wide-leg trousers","elegant midi skirt"],
+    layers:["sharp blazer","light formal jacket","structured wrap"],
+    shoes:["polished loafers","dress shoes","elegant low heel"]
+  },
+  "Vacation":{
+    tops:["linen shirt","lightweight polo","breathable fitted tee"],
+    bottoms:["drawstring trousers","tailored shorts","lightweight wide-leg pants"],
+    layers:["linen overshirt","light cardigan","unstructured shirt jacket"],
+    shoes:["clean sandals","canvas sneakers","lightweight loafers"]
+  },
+  "School":{
+    tops:["clean crewneck","casual polo","layered tee"],
+    bottoms:["straight-leg jeans","casual chinos","comfortable trousers"],
+    layers:["zip jacket","overshirt","light hoodie"],
+    shoes:["clean sneakers","retro trainers","simple canvas shoes"]
+  }
+};
+
+const styleDetails={
+  "Modern":"Keep the silhouette clean and slightly structured with minimal branding.",
+  "Classic":"Use timeless proportions and polished basics that will not feel dated.",
+  "Casual":"Prioritize comfort, soft fabrics, and easy layering.",
+  "Minimal":"Keep the outfit simple with few pieces and strong fit.",
+  "Trendy":"Add one current statement piece while keeping the rest balanced.",
+  "Sporty":"Mix clean athletic influences with polished everyday pieces.",
+  "Elegant":"Choose refined fabrics, simple lines, and understated accessories."
+};
+
+function pick(arr, offset=0){
+  const base=(new Date().getSeconds()+offset)%arr.length;
+  return arr[base];
+}
+
+function buildLook(){
+  const name=document.getElementById("name").value.trim();
+  const occasion=document.getElementById("occasion").value;
+  const budget=document.getElementById("budget").value;
+  const style=document.getElementById("style").value;
+  const color=document.getElementById("color").value;
+  const notes=document.getElementById("notes").value.trim();
+
+  if(!name){
+    document.getElementById("error").textContent="Please add your name.";
+    document.getElementById("error").style.display="block";
+    return;
+  }
+  if(!hasPhoto){
+    document.getElementById("error").textContent="Please take or choose a photo first.";
+    document.getElementById("error").style.display="block";
+    return;
+  }
+
+  document.getElementById("error").style.display="none";
+  document.getElementById("loading").style.display="block";
+  document.getElementById("createBtn").disabled=true;
+
+  setTimeout(()=>{
+    const data=lookData[occasion];
+    const top=pick(data.tops,1);
+    const bottom=pick(data.bottoms,2);
+    const layer=pick(data.layers,3);
+    const shoes=pick(data.shoes,4);
+    const palette=palettes[color];
+
+    document.getElementById("styleSummary").textContent =
+      `${name}, for a ${occasion.toLowerCase()} look, I’d lean into a ${style.toLowerCase()} direction using ${color.toLowerCase()}. ` +
+      `The goal is to keep the outfit coordinated, comfortable, and appropriate for your ${budget.toLowerCase()} clothing budget.` +
+      (notes ? ` I also kept your note in mind: “${notes}”` : "");
+
+    document.getElementById("top").textContent=top;
+    document.getElementById("bottom").textContent=bottom;
+    document.getElementById("layer").textContent=layer;
+    document.getElementById("shoes").textContent=shoes;
+    document.getElementById("accessories").textContent=
+      style==="Elegant" ? "simple watch, refined bag, subtle jewelry" :
+      style==="Sporty" ? "minimal cap, clean watch, simple crossbody" :
+      "simple watch, understated bag, one subtle accent piece";
+    document.getElementById("detail").textContent=styleDetails[style];
+
+    document.getElementById("palette").innerHTML =
+      palette.map(x=>`<span class="swatch">${x}</span>`).join("");
+
+    document.getElementById("why").innerHTML =
+      `<ul>
+        <li>The ${color.toLowerCase()} palette keeps the outfit cohesive.</li>
+        <li>The ${style.toLowerCase()} styling direction matches the mood you selected.</li>
+        <li>The pieces can be mixed and reused, making the recommendation work within your ${budget.toLowerCase()} budget.</li>
+        <li>The outfit is appropriate for ${occasion.toLowerCase()} without feeling overdone.</li>
+      </ul>`;
+
+    document.getElementById("alternative").textContent =
+      `Swap the ${top} for ${pick(data.tops,5)}, pair it with ${pick(data.bottoms,6)}, and finish with ${pick(data.shoes,7)}. ` +
+      `Keep the same ${color.toLowerCase()} palette so the second look still feels connected to your main recommendation.`;
+
+    document.getElementById("shopping").innerHTML =
+      `<ul>
+        <li>Spend the most on the layer or shoes because those pieces will have the biggest impact.</li>
+        <li>Use accessible basics for the top and bottom to stay within budget.</li>
+        <li>Look for fabrics and fit before focusing on brand names.</li>
+        <li>Choose versatile pieces that can work in at least three other outfits.</li>
+      </ul>`;
+
+    document.getElementById("results").style.display="block";
+    document.getElementById("notice").style.display="block";
+    document.getElementById("loading").style.display="none";
+    document.getElementById("createBtn").disabled=false;
+    document.getElementById("results").scrollIntoView({behavior:"smooth"});
+  },900);
+}
+
+document.getElementById("createBtn").addEventListener("click",buildLook);
+</script>
+</body>
+</html>
